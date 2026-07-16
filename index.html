@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de la Ley de Ohm - Laboratorio Interactivo</title>
+    
+    <!-- Tailwind CSS para el diseño elegante -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        voltage: '#3b82f6',     /* Azul */
+                        resistance: '#10b981',  /* Verde */
+                        current: '#f59e0b',     /* Ámbar */
+                        power: '#ec4899',       /* Rosa */
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome para iconos de laboratorio y Creative Commons modernos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- KaTeX para renderizado de ecuaciones -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+
+    <style>
+        /* Deshabilitar selección de texto en controles de simulación */
+        .no-select {
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* Estilización general de los deslizadores (Sliders) */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 9999px;
+            background: #1e293b;
+            outline: none;
+        }
+
+        /* Botón deslizador - VOLTAJE */
+        #sliderV::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #3b82f6;
+            border: 3px solid #ffffff;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+            transition: transform 0.1s ease;
+        }
+        #sliderV::-webkit-slider-thumb:hover {
+            transform: scale(1.25);
+        }
+        #sliderV::-moz-range-thumb {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #3b82f6;
+            border: 3px solid #ffffff;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+            transition: transform 0.1s ease;
+        }
+        #sliderV::-moz-range-thumb:hover {
+            transform: scale(1.25);
+        }
+
+        /* Botón deslizador - RESISTENCIA */
+        #sliderR::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #10b981;
+            border: 3px solid #ffffff;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+            transition: transform 0.1s ease;
+        }
+        #sliderR::-webkit-slider-thumb:hover {
+            transform: scale(1.25);
+        }
+        #sliderR::-moz-range-thumb {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #10b981;
+            border: 3px solid #ffffff;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+            transition: transform 0.1s ease;
+        }
+        #sliderR::-moz-range-thumb:hover {
+            transform: scale(1.25);
+        }
+
+        /* Botón deslizador - CORRIENTE */
+        #sliderI::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #f59e0b;
+            border: 3px solid #ffffff;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+            transition: transform 0.1s ease;
+        }
+        #sliderI::-webkit-slider-thumb:hover {
+            transform: scale(1.25);
+        }
+        #sliderI::-moz-range-thumb {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #f59e0b;
+            border: 3px solid #ffffff;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+            transition: transform 0.1s ease;
+        }
+        #sliderI::-moz-range-thumb:hover {
+            transform: scale(1.25);
+        }
+
+        /* Personalización de barra de scroll fina */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans h-full overflow-hidden flex flex-col justify-between">
+
+    <!-- HEADER -->
+    <header class="bg-slate-900/80 backdrop-blur border-b border-slate-800 px-6 py-3 flex justify-between items-center z-10">
+        <div class="flex items-center gap-3">
+            <div class="bg-indigo-600/20 text-indigo-400 p-2 rounded-lg border border-indigo-500/30">
+                <i class="fa-solid fa-bolt-lightning text-xl animate-pulse"></i>
+            </div>
+            <div>
+                <h1 class="text-lg font-bold tracking-tight bg-gradient-to-r from-blue-400 via-emerald-400 to-amber-400 bg-clip-text text-transparent">
+                    LABORATORIO VIRTUAL: LEY DE OHM
+                </h1>
+                <p class="text-xs text-slate-400">Simulación interactiva de corriente continua (DC)</p>
+            </div>
+        </div>
+        
+        <div class="flex items-center gap-6 text-xs text-slate-400">
+            <div class="flex items-center gap-2 bg-slate-950 px-3 py-1.5 rounded-full border border-slate-800">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                <span>Circuito Activo</span>
+            </div>
+            <div class="hidden sm:flex items-center gap-1.5">
+                <i class="fa-solid fa-cube text-slate-500"></i>
+                <span>Escala Dinámica</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER (Horizontal layout optimal for Tablets & Desktops) -->
+    <main class="flex-1 max-h-[calc(100vh-112px)] overflow-hidden flex flex-col lg:flex-row p-4 gap-4">
+        
+        <!-- COLUMNA IZQUIERDA: Simulación visual y esquemático (Canvas) -->
+        <div class="flex-1 flex flex-col gap-4 min-w-0 h-full">
+            
+            <!-- TARJETA DEL CIRCUITO -->
+            <div class="flex-1 bg-slate-900/50 border border-slate-800/80 rounded-2xl p-4 flex flex-col relative overflow-hidden group">
+                <!-- Grid decorativo de fondo -->
+                <div class="absolute inset-0 bg-[linear-gradient(to_right,#1e293b_1px,transparent_1px),linear-gradient(to_bottom,#1e293b_1px,transparent_1px)] bg-[size:30px_30px] opacity-10 pointer-events-none"></div>
+                
+                <!-- Encabezado del visor de simulación -->
+                <div class="flex justify-between items-center z-10 mb-2">
+                    <span class="text-xs font-semibold tracking-wider text-slate-400 uppercase flex items-center gap-1.5">
+                        <i class="fa-solid fa-microchip"></i> Representación Física e Interactiva
+                    </span>
+                    <div class="flex gap-2">
+                        <!-- Botón del interruptor -->
+                        <button id="btnSwitch" class="px-3 py-1 text-xs rounded-lg border flex items-center gap-1.5 transition-all font-medium">
+                            <span id="switchLed" class="w-2 h-2 rounded-full"></span>
+                            <span id="switchText">Cargando...</span>
+                        </button>
+                        <!-- Selector de dirección del flujo -->
+                        <button id="btnFlowDir" class="px-3 py-1 text-xs rounded-lg border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all flex items-center gap-1.5">
+                            <i class="fa-solid fa-arrows-spin"></i>
+                            <span id="flowDirText">Electrones (Real)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Contenedor del Canvas de Simulación (Aumentado verticalmente) -->
+                <div class="flex-1 w-full relative bg-slate-950/40 rounded-xl border border-slate-800/60 overflow-hidden flex justify-center items-center min-h-[340px]">
+                    <canvas id="circuitCanvas" class="block cursor-pointer w-full h-full"></canvas>
+                    
+                    <!-- Aviso de sobrecarga dinámico flotante -->
+                    <div id="overloadAlert" class="absolute top-4 left-1/2 transform -translate-x-1/2 bg-red-950/90 border border-red-500/50 text-red-200 text-xs px-4 py-2 rounded-xl flex items-center gap-2 shadow-2xl opacity-0 transition-all duration-300 pointer-events-none z-20">
+                        <i class="fa-solid fa-triangle-exclamation text-red-400 text-sm animate-bounce"></i>
+                        <span><strong>¡Peligro de Sobrecarga!</strong> Corriente elevada (&gt; 1.5 A)</span>
+                    </div>
+
+                    <!-- Leyenda interactiva integrada en el canvas -->
+                    <div class="absolute bottom-3 left-4 text-[10px] text-slate-500 flex flex-wrap gap-x-4 gap-y-1 pointer-events-none bg-slate-950/80 p-2 rounded-lg border border-slate-800/50">
+                        <div class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-voltage"></span> Voltaje (Fuente)</div>
+                        <div class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-resistance"></span> Resistencia (Carga)</div>
+                        <div class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-current"></span> Corriente (Cargas)</div>
+                        <div class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-yellow-400"></span> Luminaria (Potencia)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LECTURAS DE INSTRUMENTACIÓN (HUD rápido) -->
+            <div class="grid grid-cols-4 gap-3">
+                <!-- Voltaje Card -->
+                <div class="bg-slate-900/60 border border-voltage/20 hover:border-voltage/40 rounded-xl p-3 flex flex-col justify-between transition-all relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-1 h-full bg-voltage"></div>
+                    <div class="flex justify-between items-center text-[10px] text-slate-400 uppercase tracking-wider font-semibold">
+                        <span>Voltaje</span>
+                        <i class="fa-solid fa-car-battery text-voltage/80"></i>
+                    </div>
+                    <div class="mt-1 flex items-baseline gap-1">
+                        <span id="hudVoltage" class="text-2xl font-black text-voltage font-mono tracking-tight">--</span>
+                        <span class="text-xs font-bold text-voltage/70">V</span>
+                    </div>
+                </div>
+
+                <!-- Resistencia Card -->
+                <div class="bg-slate-900/60 border border-resistance/20 hover:border-resistance/40 rounded-xl p-3 flex flex-col justify-between transition-all relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-1 h-full bg-resistance"></div>
+                    <div class="flex justify-between items-center text-[10px] text-slate-400 uppercase tracking-wider font-semibold">
+                        <span>Resistencia</span>
+                        <i class="fa-solid fa-wave-square text-resistance/80"></i>
+                    </div>
+                    <div class="mt-1 flex items-baseline gap-1">
+                        <span id="hudResistance" class="text-2xl font-black text-resistance font-mono tracking-tight">--</span>
+                        <span class="text-xs font-bold text-resistance/70">Ω</span>
+                    </div>
+                </div>
+
+                <!-- Corriente Card -->
+                <div class="bg-slate-900/60 border border-current/20 hover:border-current/40 rounded-xl p-3 flex flex-col justify-between transition-all relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-1 h-full bg-current"></div>
+                    <div class="flex justify-between items-center text-[10px] text-slate-400 uppercase tracking-wider font-semibold">
+                        <span>Corriente</span>
+                        <i class="fa-solid fa-gauge-simple-high text-current/80"></i>
+                    </div>
+                    <div class="mt-1 flex items-baseline gap-1">
+                        <span id="hudCurrent" class="text-2xl font-black text-current font-mono tracking-tight">--</span>
+                        <span id="hudCurrentUnit" class="text-xs font-bold text-current/70">A</span>
+                    </div>
+                </div>
+
+                <!-- Potencia Card -->
+                <div class="bg-slate-900/60 border border-power/20 hover:border-power/40 rounded-xl p-3 flex flex-col justify-between transition-all relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-1 h-full bg-power"></div>
+                    <div class="flex justify-between items-center text-[10px] text-slate-400 uppercase tracking-wider font-semibold">
+                        <span>Potencia (<span class="font-serif italic text-power font-bold text-xs">P</span>)</span>
+                        <i class="fa-solid fa-fire text-power/80 animate-pulse"></i>
+                    </div>
+                    <div class="mt-1 flex items-baseline gap-1">
+                        <span id="hudPower" class="text-2xl font-black text-power font-mono tracking-tight">--</span>
+                        <span class="text-xs font-bold text-power/70">W</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- COLUMNA DERECHA: Controles y Panel Matemático -->
+        <div class="w-full lg:w-[420px] bg-slate-900/40 border border-slate-800/80 rounded-2xl p-4 flex flex-col justify-between gap-4 h-full overflow-y-auto">
+            
+            <!-- SELECTOR DE CONTROL PRINCIPAL -->
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <label class="text-xs font-bold uppercase text-slate-300 tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-sliders text-indigo-400"></i> Configuración de Control
+                    </label>
+                    <span class="text-[10px] bg-indigo-500/10 text-indigo-300 px-2 py-0.5 rounded-full border border-indigo-500/20 font-medium">Variables dependientes</span>
+                </div>
+                
+                <p class="text-[11px] text-slate-400 mb-3 leading-snug">
+                    Establece qué variable responderá de manera automática basándose en las otras dos ingresadas:
+                </p>
+
+                <!-- Grupo de botones selectores de modo -->
+                <div class="grid grid-cols-3 gap-1.5 p-1 bg-slate-950 rounded-xl border border-slate-800/80">
+                    <button id="modeVR" class="mode-btn py-2 text-[10px] font-bold rounded-lg transition-all flex flex-col items-center justify-center gap-1 border border-transparent">
+                        <span class="text-xs"><i class="fa-solid fa-calculator text-current"></i></span>
+                        <span>Corriente (<span class="font-serif italic font-semibold">I</span>) calc</span>
+                    </button>
+                    <button id="modeVI" class="mode-btn py-2 text-[10px] font-bold rounded-lg transition-all flex flex-col items-center justify-center gap-1 border border-transparent">
+                        <span class="text-xs"><i class="fa-solid fa-shield-halved text-resistance"></i></span>
+                        <span>Resistencia (<span class="font-serif italic font-semibold">R</span>) calc</span>
+                    </button>
+                    <button id="modeRI" class="mode-btn py-2 text-[10px] font-bold rounded-lg transition-all flex flex-col items-center justify-center gap-1 border border-transparent">
+                        <span class="text-xs"><i class="fa-solid fa-battery-three-quarters text-voltage"></i></span>
+                        <span>Voltaje (<span class="font-serif italic font-semibold">V</span>) calc</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- DESLIZADORES DE CONTROL -->
+            <div class="space-y-4 flex-1 py-2 justify-center flex flex-col">
+                
+                <!-- CONTROL DE VOLTAJE -->
+                <div id="containerV" class="bg-slate-950/40 p-3.5 rounded-xl border border-slate-800 transition-all">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-voltage ring-4 ring-voltage/10"></span>
+                            <span class="text-xs font-semibold text-slate-300">Voltaje de Alimentación (<span class="font-serif italic text-voltage font-bold">V</span>)</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span id="indicatorV" class="font-mono text-xs font-bold text-voltage bg-voltage/10 px-2 py-0.5 rounded border border-voltage/20">-- V</span>
+                            <i id="lockV" class="fa-solid fa-lock text-[10px] text-slate-500 hidden"></i>
+                        </div>
+                    </div>
+                    <input type="range" id="sliderV" min="1" max="30" step="0.1" value="12" class="cursor-pointer">
+                    <div class="flex justify-between text-[9px] text-slate-500 mt-1 font-mono">
+                        <span>1.0 V</span>
+                        <span>15.0 V</span>
+                        <span>30.0 V</span>
+                    </div>
+                </div>
+
+                <!-- CONTROL DE RESISTENCIA -->
+                <div id="containerR" class="bg-slate-950/40 p-3.5 rounded-xl border border-slate-800 transition-all">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-resistance ring-4 ring-resistance/10"></span>
+                            <span class="text-xs font-semibold text-slate-300">Resistencia del Circuito (<span class="font-serif italic text-resistance font-bold">R</span>)</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span id="indicatorR" class="font-mono text-xs font-bold text-resistance bg-resistance/10 px-2 py-0.5 rounded border border-resistance/20">-- Ω</span>
+                            <i id="lockR" class="fa-solid fa-lock text-[10px] text-slate-500 hidden"></i>
+                        </div>
+                    </div>
+                    <input type="range" id="sliderR" min="10" max="1000" step="10" value="100" class="cursor-pointer">
+                    <div class="flex justify-between text-[9px] text-slate-500 mt-1 font-mono">
+                        <span>10 Ω</span>
+                        <span>500 Ω</span>
+                        <span>1000 Ω</span>
+                    </div>
+                </div>
+
+                <!-- CONTROL DE CORRIENTE -->
+                <div id="containerI" class="bg-slate-950/40 p-3.5 rounded-xl border border-slate-800 transition-all">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-current ring-4 ring-current/10"></span>
+                            <span class="text-xs font-semibold text-slate-300">Corriente Solicitada (<span class="font-serif italic text-current font-bold">I</span>)</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span id="indicatorI" class="font-mono text-xs font-bold text-current bg-current/10 px-2 py-0.5 rounded border border-current/20">-- A</span>
+                            <i id="lockI" class="fa-solid fa-lock text-[10px] text-slate-500 hidden"></i>
+                        </div>
+                    </div>
+                    <input type="range" id="sliderI" min="0.01" max="2" step="0.01" value="0.12" class="cursor-pointer">
+                    <div class="flex justify-between text-[9px] text-slate-500 mt-1 font-mono">
+                        <span>10 mA</span>
+                        <span>1.0 A</span>
+                        <span>2.0 A</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- COMPORTAMIENTO MATEMÁTICO REAL -->
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5">
+                <div class="text-xs font-bold uppercase text-slate-400 tracking-wider mb-2.5">
+                    <span>Ecuaciones del Circuito</span>
+                </div>
+                
+                <!-- Área de Renderizado (Sin etiqueta KaTeX Engine) -->
+                <div class="bg-slate-900/50 rounded-lg p-3 min-h-[72px] flex flex-col items-center justify-center text-center">
+                    <div id="equationContainer" class="text-sm md:text-base text-slate-200">
+                        Cargando variables...
+                    </div>
+                </div>
+
+                <div class="mt-2.5 flex justify-between items-center text-[10px] text-slate-500 leading-tight">
+                    <span class="flex items-center gap-1">
+                        <i class="fa-solid fa-circle-question"></i> <span class="font-serif italic text-voltage">V</span> = Voltios, <span class="font-serif italic text-current">I</span> = Amperios, <span class="font-serif italic text-resistance">R</span> = Ohmios
+                    </span>
+                    <span id="powerFormula" class="font-serif italic text-power font-semibold">P = I² × R</span>
+                </div>
+            </div>
+
+            <!-- BOTONES DE REINICIO RÁPIDO -->
+            <div class="flex gap-2">
+                <button id="btnPresetLow" class="flex-1 py-1.5 bg-slate-800/50 hover:bg-slate-800 border border-slate-700 rounded-lg text-[10px] font-bold text-slate-300 transition-all">
+                    Carga Baja (100Ω)
+                </button>
+                <button id="btnPresetHigh" class="flex-1 py-1.5 bg-slate-800/50 hover:bg-slate-800 border border-slate-700 rounded-lg text-[10px] font-bold text-slate-300 transition-all">
+                    Carga Alta (10Ω)
+                </button>
+                <button id="btnReset" class="py-1.5 px-3 bg-red-950/20 hover:bg-red-900/30 border border-red-500/30 text-red-400 rounded-lg text-xs transition-all flex items-center justify-center" title="Reiniciar Simulador">
+                    <i class="fa-solid fa-rotate-left"></i>
+                </button>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- FOOTER WITH CREATIVE COMMONS & CURATION CREDITS -->
+    <footer class="bg-slate-950 px-6 py-3 border-t border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-2 text-[10px] text-slate-500 z-10">
+        <div class="flex items-center gap-2 flex-wrap justify-center sm:justify-start">
+            <span class="font-semibold text-slate-400">Laboratorio de Electrodinámica Básica</span>
+            <span class="hidden sm:inline text-slate-700">|</span>
+            <div class="flex items-center gap-1.5 bg-slate-900/60 px-2 py-0.5 rounded border border-slate-800" title="Atribución 4.0 Internacional">
+                <i class="fa-brands fa-creative-commons text-slate-400 text-xs"></i>
+                <i class="fa-brands fa-creative-commons-by text-slate-400 text-[10px]"></i>
+                <span class="text-[9px] font-medium text-slate-400">CC BY 4.0</span>
+            </div>
+        </div>
+        <div class="flex items-center gap-4 flex-wrap justify-center sm:justify-end text-center sm:text-right">
+            <span>Edición y curación: <strong class="text-indigo-400 font-semibold">Javier Martinez-Curipoma</strong></span>
+            <span class="hidden md:inline text-slate-700">|</span>
+            <div class="hidden md:flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+                <span>Optimizado para Tablets y Desktop</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        /* INICIALIZACIÓN DE VARIABLES GLOBALES DE ESTADO */
+        let state = {
+            v: 12.0,            // Voltaje en Voltios
+            r: 100.0,           // Resistencia en Ohmios
+            i: 0.12,            // Corriente en Amperios
+            power: 1.44,        // Potencia en Vatios (P = V * I = I^2 * R)
+            isOpen: false,      // ¿Interruptor abierto? (False significa circuito cerrado y activo)
+            flowDirection: 'real', // 'real' (electrones) o 'conventional' (positivo a negativo)
+            controlMode: 'VR'   // 'VR' (V y R ajustables), 'VI' (V e I ajustables), 'RI' (R e I ajustables)
+        };
+
+        // Arreglo para animar las partículas portadoras de carga (electrones)
+        const particles = [];
+        const numParticles = 40; // Número constante de partículas en el cable para visualización fluida
+
+        /* CONFIGURACIÓN E INICIALIZACIÓN DEL CANVAS */
+        const canvas = document.getElementById('circuitCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Redimensionar canvas manteniendo su resolución en pantallas retina
+        function resizeCanvas() {
+            const rect = canvas.parentNode.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.scale(dpr, dpr);
+            canvas.style.width = `${rect.width}px`;
+            canvas.style.height = `${rect.height}px`;
+        }
+
+        // Registrar redimensionado
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            drawCircuit();
+        });
+
+        /* INICIALIZACIÓN DE PARTÍCULAS */
+        for (let i = 0; i < numParticles; i++) {
+            particles.push({
+                progress: i / numParticles, // Proporción del camino recorrido [0, 1]
+                size: 3
+            });
+        }
+
+        /* CÁLCULOS FÍSICOS DE ACUERDO A LA SELECCIÓN DE CONTROL */
+        function updatePhysics(changedVar) {
+            if (state.controlMode === 'VR') {
+                // I es dependiente (se calcula)
+                state.i = state.v / state.r;
+            } else if (state.controlMode === 'VI') {
+                // R es dependiente (se calcula)
+                const targetI = Math.max(0.01, state.i);
+                state.r = state.v / targetI;
+                
+                if (state.r < 10) {
+                    state.r = 10;
+                    if (changedVar === 'V') state.i = state.v / state.r;
+                    else state.v = state.i * state.r;
+                } else if (state.r > 1000) {
+                    state.r = 1000;
+                    if (changedVar === 'V') state.i = state.v / state.r;
+                    else state.v = state.i * state.r;
+                }
+            } else if (state.controlMode === 'RI') {
+                // V es dependiente (se calcula)
+                state.v = state.i * state.r;
+
+                if (state.v < 1.0) {
+                    state.v = 1.0;
+                    if (changedVar === 'R') state.i = state.v / state.r;
+                    else state.r = state.v / state.i;
+                } else if (state.v > 30.0) {
+                    state.v = 30.0;
+                    if (changedVar === 'R') state.i = state.v / state.r;
+                    else state.r = state.v / state.i;
+                }
+            }
+
+            // Calcular potencia disipada real (P = V * I)
+            state.power = state.isOpen ? 0 : state.v * state.i;
+
+            // Actualizar elementos visuales y textos de la UI
+            syncUiElements();
+            updateFormulaAndEquations();
+        }
+
+        /* SINCRONIZAR COMPONENTES DE INTERFAZ GRÁFICA */
+        function syncUiElements() {
+            // Actualizar valores de los deslizadores e indicadores numéricos
+            document.getElementById('sliderV').value = state.v;
+            document.getElementById('sliderR').value = state.r;
+            document.getElementById('sliderI').value = state.i;
+
+            document.getElementById('indicatorV').textContent = `${state.v.toFixed(1)} V`;
+            document.getElementById('indicatorR').textContent = `${Math.round(state.r)} Ω`;
+            
+            if (state.i < 1.0) {
+                document.getElementById('indicatorI').textContent = `${(state.i * 1000).toFixed(0)} mA`;
+            } else {
+                document.getElementById('indicatorI').textContent = `${state.i.toFixed(2)} A`;
+            }
+
+            // Actualizar lecturas en los paneles del multímetro (HUD)
+            document.getElementById('hudVoltage').textContent = state.isOpen ? "0.0" : state.v.toFixed(1);
+            document.getElementById('hudResistance').textContent = state.r.toFixed(0);
+            
+            const currentVal = state.isOpen ? 0 : state.i;
+            if (currentVal < 1.0) {
+                document.getElementById('hudCurrent').textContent = (currentVal * 1000).toFixed(0);
+                document.getElementById('hudCurrentUnit').textContent = 'mA';
+            } else {
+                document.getElementById('hudCurrent').textContent = currentVal.toFixed(2);
+                document.getElementById('hudCurrentUnit').textContent = 'A';
+            }
+
+            document.getElementById('hudPower').textContent = state.power.toFixed(2);
+
+            // Alerta de corriente excesiva (> 1.5 A)
+            const alertBox = document.getElementById('overloadAlert');
+            if (currentVal > 1.5) {
+                alertBox.classList.remove('opacity-0');
+                alertBox.classList.add('opacity-100');
+            } else {
+                alertBox.classList.add('opacity-0');
+                alertBox.classList.remove('opacity-100');
+            }
+
+            toggleInputStates();
+        }
+
+        // Habilitar/Deshabilitar deslizadores según la variable dependiente de turno
+        function toggleInputStates() {
+            const contV = document.getElementById('containerV');
+            const contR = document.getElementById('containerR');
+            const contI = document.getElementById('containerI');
+
+            const lockV = document.getElementById('lockV');
+            const lockR = document.getElementById('lockR');
+            const lockI = document.getElementById('lockI');
+
+            const sliderV = document.getElementById('sliderV');
+            const sliderR = document.getElementById('sliderR');
+            const sliderI = document.getElementById('sliderI');
+
+            // Resetear estilos
+            [contV, contR, contI].forEach(el => el.classList.remove('opacity-40', 'bg-slate-900/10'));
+            [lockV, lockR, lockI].forEach(el => el.classList.add('hidden'));
+            [sliderV, sliderR, sliderI].forEach(el => el.disabled = false);
+
+            // Aplicar según modo de cálculo
+            if (state.controlMode === 'VR') {
+                contI.classList.add('opacity-40', 'bg-slate-900/10');
+                lockI.classList.remove('hidden');
+                sliderI.disabled = true;
+            } else if (state.controlMode === 'VI') {
+                contR.classList.add('opacity-40', 'bg-slate-900/10');
+                lockR.classList.remove('hidden');
+                sliderR.disabled = true;
+            } else if (state.controlMode === 'RI') {
+                contV.classList.add('opacity-40', 'bg-slate-900/10');
+                lockV.classList.remove('hidden');
+                sliderV.disabled = true;
+            }
+
+            // Actualizar botones de modo activo
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-500/50', 'bg-slate-900', 'text-slate-400');
+            });
+
+            const actClass = ['bg-indigo-600/20', 'text-indigo-300', 'border-indigo-500/40'];
+            const inactClass = ['bg-slate-900/40', 'text-slate-400', 'border-transparent'];
+
+            const btnVR = document.getElementById('modeVR');
+            const btnVI = document.getElementById('modeVI');
+            const btnRI = document.getElementById('modeRI');
+
+            if (state.controlMode === 'VR') {
+                btnVR.classList.add(...actClass);
+                btnVI.classList.add(...inactClass);
+                btnRI.classList.add(...inactClass);
+            } else if (state.controlMode === 'VI') {
+                btnVR.classList.add(...inactClass);
+                btnVI.classList.add(...actClass);
+                btnRI.classList.add(...inactClass);
+            } else if (state.controlMode === 'RI') {
+                btnVR.classList.add(...inactClass);
+                btnVI.classList.add(...inactClass);
+                btnRI.classList.add(...actClass);
+            }
+        }
+
+        /* RENDER DE FÓRMULAS DINÁMICAS (KaTeX & Fallback de contingencia) */
+        function updateFormulaAndEquations() {
+            const equationContainer = document.getElementById('equationContainer');
+            
+            const vStr = `${state.v.toFixed(1)} V`;
+            const rStr = `${Math.round(state.r)} Ω`;
+            const iFormatted = state.i < 1.0 ? `${(state.i * 1000).toFixed(0)} mA` : `${state.i.toFixed(2)} A`;
+
+            let latexString = "";
+            let fallbackHTML = ""; // Render HTML limpio por si ocurre retardo en la carga de KaTeX
+
+            if (state.isOpen) {
+                latexString = `I = 0\\text{ A} \\quad \\text{(Circuito Abierto)}`;
+                fallbackHTML = `<div class="text-lg font-semibold text-slate-300">I = 0 A <span class="text-xs text-red-400 font-normal ml-2">(Circuito Abierto)</span></div>`;
+            } else {
+                if (state.controlMode === 'VR') {
+                    latexString = `I = \\frac{V}{R} \\implies I = \\frac{${state.v.toFixed(1)}\\text{ V}}{${Math.round(state.r)}\\ \\Omega} = ${iFormatted}`;
+                    fallbackHTML = `<div class="text-lg font-semibold text-slate-300">I = V / R &rArr; I = ${vStr} / ${rStr} = <span class="text-current font-bold">${iFormatted}</span></div>`;
+                } else if (state.controlMode === 'VI') {
+                    latexString = `R = \\frac{V}{I} \\implies R = \\frac{${state.v.toFixed(1)}\\text{ V}}{${state.i.toFixed(2)}\\text{ A}} = ${rStr}`;
+                    fallbackHTML = `<div class="text-lg font-semibold text-slate-300">R = V / I &rArr; R = ${vStr} / ${state.i.toFixed(2)} A = <span class="text-resistance font-bold">${rStr}</span></div>`;
+                } else if (state.controlMode === 'RI') {
+                    latexString = `V = I \\cdot R \\implies V = ${state.i.toFixed(2)}\\text{ A} \\cdot ${Math.round(state.r)}\\ \\Omega = ${vStr}`;
+                    fallbackHTML = `<div class="text-lg font-semibold text-slate-300">V = I &times; R &rArr; V = ${state.i.toFixed(2)} A &times; ${rStr} = <span class="text-voltage font-bold">${vStr}</span></div>`;
+                }
+            }
+
+            if (typeof katex !== 'undefined') {
+                try {
+                    katex.render(latexString, equationContainer, {
+                        throwOnError: false,
+                        displayMode: true
+                    });
+                } catch (err) {
+                    equationContainer.innerHTML = fallbackHTML;
+                }
+            } else {
+                equationContainer.innerHTML = fallbackHTML;
+            }
+        }
+
+        /* CALCULAR COLOR DE LAS BANDAS DE LA RESISTENCIA */
+        function getResistorColors(ohms) {
+            const colors = ["#000000", "#8B4513", "#FF0000", "#FF4500", "#FFFF00", "#008000", "#0000FF", "#EE82EE", "#808080", "#FFFFFF"];
+
+            let band1 = colors[1]; // Marrón por defecto
+            let band2 = colors[0]; // Negro por defecto
+            let multiplier = colors[1];
+
+            const rounded = Math.round(ohms);
+            if (rounded >= 10 && rounded < 100) {
+                const d1 = Math.floor(rounded / 10);
+                const d2 = rounded % 10;
+                band1 = colors[d1] || colors[1];
+                band2 = colors[d2] || colors[0];
+                multiplier = colors[0]; // x1 (Negro)
+            } else if (rounded >= 100 && rounded < 1000) {
+                const sig = Math.floor(rounded / 10);
+                const d1 = Math.floor(sig / 10);
+                const d2 = sig % 10;
+                band1 = colors[d1] || colors[1];
+                band2 = colors[d2] || colors[0];
+                multiplier = colors[1]; // x10 (Marrón)
+            } else if (rounded === 1000) {
+                band1 = colors[1]; // 1
+                band2 = colors[0]; // 0
+                multiplier = colors[2]; // x100 (Rojo)
+            } else {
+                band1 = colors[Math.floor(rounded)] || colors[1];
+                band2 = colors[0];
+                multiplier = "#DAA520"; // Oro (0.1)
+            }
+
+            return { band1, band2, multiplier, tolerance: "#DAA520" };
+        }
+
+        /* CONFIGURACIÓN DEL CIRCUITO ESQUEMÁTICO */
+        // Diseño base estandarizado en una cuadrícula virtual de 600x420 para un aspecto imponente y espacioso
+        const layout = {
+            width: 600,
+            height: 420,
+            xStart: 70,
+            yStart: 60,
+            wireRadius: 6
+        };
+
+        const loopWidth = layout.width - 2 * layout.xStart;   // 460px de anchura de cableado
+        const loopHeight = layout.height - 2 * layout.yStart; // 300px de altura de cableado (Aumentado verticalmente)
+        const totalPerimeter = 2 * (loopWidth + loopHeight);
+
+        // Mapea la progresión porcentual de corriente [0, 1] a coordenadas del lienzo
+        function getCircuityCoords(progress) {
+            let distance = progress * totalPerimeter;
+            const x1 = layout.xStart;
+            const x2 = layout.width - layout.xStart;
+            const y1 = layout.yStart;
+            const y2 = layout.height - layout.yStart;
+
+            // Arriba
+            if (distance < loopWidth) {
+                return { x: x1 + distance, y: y1 };
+            }
+            distance -= loopWidth;
+
+            // Derecha
+            if (distance < loopHeight) {
+                return { x: x2, y: y1 + distance };
+            }
+            distance -= loopHeight;
+
+            // Abajo
+            if (distance < loopWidth) {
+                return { x: x2 - distance, y: y2 };
+            }
+            distance -= loopWidth;
+
+            // Izquierda
+            return { x: x1, y: y2 - distance };
+        }
+
+        function drawCircuit() {
+            const rect = canvas.getBoundingClientRect();
+            const drawW = rect.width;
+            const drawH = rect.height;
+
+            // Limpieza del lienzo
+            ctx.clearRect(0, 0, drawW, drawH);
+
+            // Centrar y escalar el circuito de manera inteligente en base al contenedor disponible
+            const baseW = 600;
+            const baseH = 420;
+            const scale = Math.min(drawW / baseW, drawH / baseH, 1.25);
+            
+            ctx.save();
+            const offsetX = (drawW - baseW * scale) / 2;
+            const offsetY = (drawH - baseH * scale) / 2;
+            ctx.translate(offsetX, offsetY);
+            ctx.scale(scale, scale);
+
+            const x1 = layout.xStart;
+            const x2 = layout.width - layout.xStart;
+            const y1 = layout.yStart;
+            const y2 = layout.height - layout.yStart;
+
+            /* 1. CABLES DE CONEXIÓN */
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 6;
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.strokeRect(x1, y1, loopWidth, loopHeight);
+
+            // Resplandor si fluye corriente
+            if (!state.isOpen && state.i > 0) {
+                ctx.strokeStyle = 'rgba(59, 130, 246, 0.12)';
+                ctx.lineWidth = 14;
+                ctx.strokeRect(x1, y1, loopWidth, loopHeight);
+            }
+
+            /* 2. FUENTE DE ENERGÍA (BATERÍA IZQUIERDA) */
+            const batY = y1 + loopHeight / 2;
+            const batHeight = 50;
+            
+            ctx.fillStyle = '#090d16'; // Limpiar cableado de fondo
+            ctx.fillRect(x1 - 18, batY - batHeight / 2 - 5, 36, batHeight + 10);
+
+            const numPlates = state.v < 10 ? 2 : (state.v < 20 ? 3 : 4);
+            const plateSpacing = batHeight / (numPlates * 2);
+
+            ctx.strokeStyle = '#3b82f6';
+            ctx.lineWidth = 3.5;
+            
+            for (let p = 0; p < numPlates; p++) {
+                const py = batY - batHeight / 2 + (p * 2 + 0.5) * plateSpacing;
+                
+                // Ánodo (+)
+                ctx.beginPath();
+                ctx.moveTo(x1 - 14, py);
+                ctx.lineTo(x1 + 14, py);
+                ctx.stroke();
+
+                // Cátodo (-)
+                ctx.strokeStyle = '#2563eb';
+                ctx.lineWidth = 6;
+                ctx.beginPath();
+                ctx.moveTo(x1 - 7, py + plateSpacing);
+                ctx.lineTo(x1 + 7, py + plateSpacing);
+                ctx.stroke();
+
+                ctx.strokeStyle = '#3b82f6';
+                ctx.lineWidth = 3.5;
+            }
+
+            // Etiquetas de Polos (+ / -) aumentadas
+            ctx.fillStyle = '#60a5fa';
+            ctx.font = 'bold 18px sans-serif';
+            ctx.fillText('+', x1 - 25, batY - batHeight / 2 + 8);
+            ctx.fillStyle = '#2563eb';
+            ctx.fillText('-', x1 - 23, batY + batHeight / 2);
+
+            // Valor de voltaje en tiempo real (fuente más grande)
+            ctx.fillStyle = '#93c5fd';
+            ctx.font = 'bold 15px monospace';
+            ctx.textAlign = 'right';
+            ctx.fillText(`${state.v.toFixed(1)}V`, x1 - 32, batY + 5);
+
+            /* 3. RESISTENCIA (SUPERIOR) */
+            const resX = x1 + loopWidth / 2;
+            const resW = 60;
+            const resH = 20;
+
+            ctx.fillStyle = '#090d16';
+            ctx.fillRect(resX - resW / 2 - 10, y1 - resH / 2 - 2, resW + 20, resH + 4);
+
+            ctx.fillStyle = '#334155';
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(resX - resW / 2, y1 - resH / 2, resW, resH, 4);
+            ctx.fill();
+            ctx.stroke();
+
+            // Contactos metálicos
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillRect(resX - resW / 2 - 2, y1 - resH / 2 + 3, 2, resH - 6);
+            ctx.fillRect(resX + resW / 2, y1 - resH / 2 + 3, 2, resH - 6);
+
+            // Bandas de colores dinámicas
+            const rColors = getResistorColors(state.r);
+            const bandW = 4.5;
+            const startX = resX - resW / 2 + 10;
+            const spacing = 11;
+
+            ctx.fillStyle = rColors.band1;
+            ctx.fillRect(startX, y1 - resH / 2, bandW, resH);
+
+            ctx.fillStyle = rColors.band2;
+            ctx.fillRect(startX + spacing, y1 - resH / 2, bandW, resH);
+
+            ctx.fillStyle = rColors.multiplier;
+            ctx.fillRect(startX + 2 * spacing, y1 - resH / 2, bandW, resH);
+
+            ctx.fillStyle = rColors.tolerance;
+            ctx.fillRect(resX + resW / 2 - 12, y1 - resH / 2, bandW, resH);
+
+            // Valor de la resistencia aumentado
+            ctx.fillStyle = '#6ee7b7';
+            ctx.font = 'bold 16px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(`${state.r.toFixed(0)}Ω`, resX, y1 - resH / 2 - 10);
+
+            /* 4. LUMINARIA / BOMBILLA (DERECHA) */
+            const bulbY = y1 + loopHeight / 2;
+            const bulbRadius = 20;
+
+            ctx.fillStyle = '#090d16';
+            ctx.beginPath();
+            ctx.arc(x2, bulbY, bulbRadius + 12, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#64748b';
+            ctx.fillRect(x2 - 10, bulbY + bulbRadius - 2, 20, 7);
+            ctx.fillStyle = '#475569';
+            ctx.fillRect(x2 - 7, bulbY + bulbRadius + 5, 14, 4);
+
+            // LÓGICA DE LUMINOSIDAD EXAGERADA EN CORRIENTES BAJAS:
+            // Utilizamos una función de raíz exponencial (potencia de 0.45) y reducimos el divisor a 12 W
+            // para que escale de manera agresiva en potencias bajas y se aprecie un brillo cálido y real.
+            const brightnessRatio = Math.min(1.0, Math.pow(state.power / 12.0, 0.45));
+            
+            if (brightnessRatio > 0.01 && !state.isOpen) {
+                // Brillo de fondo con un piso mínimo de intensidad (0.22) para que se note cálido con corrientes muy tenues
+                const glowIntensity = 0.22 + 0.78 * brightnessRatio;
+                const glowRadius = bulbRadius + 52 * glowIntensity;
+                
+                const glowGrd = ctx.createRadialGradient(x2, bulbY, 2, x2, bulbY, glowRadius);
+                glowGrd.addColorStop(0, `rgba(253, 224, 71, ${0.9 * glowIntensity})`);
+                glowGrd.addColorStop(0.3, `rgba(234, 179, 8, ${0.55 * glowIntensity})`);
+                glowGrd.addColorStop(1, 'rgba(234, 179, 8, 0)');
+                
+                ctx.fillStyle = glowGrd;
+                ctx.beginPath();
+                ctx.arc(x2, bulbY, glowRadius + 10, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Variación en el color del contorno de la lámpara según luminosidad
+            ctx.strokeStyle = state.isOpen ? '#475569' : `rgba(253, 224, 71, ${0.5 + 0.5 * brightnessRatio})`;
+            ctx.lineWidth = 2.5;
+            ctx.fillStyle = state.isOpen ? 'rgba(30, 41, 59, 0.4)' : `rgba(253, 224, 71, ${0.2 + 0.4 * brightnessRatio})`;
+            ctx.beginPath();
+            ctx.arc(x2, bulbY, bulbRadius, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Filamento interno incandescente brillante
+            ctx.strokeStyle = state.isOpen ? '#64748b' : `rgb(255, ${190 + 65 * (1 - brightnessRatio)}, ${130 * (1 - brightnessRatio)})`;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(x2 - 7, bulbY + 10);
+            ctx.lineTo(x2 - 4, bulbY - 3);
+            ctx.lineTo(x2 + 4, bulbY - 3);
+            ctx.lineTo(x2 + 7, bulbY + 10);
+            ctx.stroke();
+
+            // Etiqueta de potencia del dispositivo aumentada
+            ctx.fillStyle = '#fef08a';
+            ctx.font = 'bold 16px monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText(state.isOpen ? '0W' : `${state.power.toFixed(1)}W`, x2 + 32, bulbY + 5);
+
+            /* 5. INTERRUPTOR (ABAJO) */
+            const swX = x1 + loopWidth / 2;
+            const swW = 40;
+
+            ctx.fillStyle = '#090d16';
+            ctx.fillRect(swX - swW / 2 - 10, y2 - 15, swW + 20, 30);
+
+            // Bornes
+            ctx.fillStyle = '#94a3b8';
+            ctx.beginPath();
+            ctx.arc(swX - swW / 2, y2, 4.5, 0, Math.PI * 2);
+            ctx.arc(swX + swW / 2, y2, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            if (state.isOpen) {
+                ctx.moveTo(swX - swW / 2, y2);
+                ctx.lineTo(swX + swW / 2 - 5, y2 - 20);
+            } else {
+                ctx.moveTo(swX - swW / 2, y2);
+                ctx.lineTo(swX + swW / 2, y2);
+            }
+            ctx.stroke();
+
+            // Indicador de interruptor aumentado
+            ctx.fillStyle = state.isOpen ? '#ef4444' : '#10b981';
+            ctx.font = 'bold 13px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(state.isOpen ? 'ABIERTO' : 'CERRADO', swX, y2 + 22);
+
+            /* 6. ANIMAR PORTADORES DE CARGA (CANTIDAD DE FLUJO) */
+            if (!state.isOpen && state.i > 0) {
+                const baseSpeed = 0.003; 
+                const speed = baseSpeed * (state.i * 5); // Velocidad proporcional real
+
+                const particleColor = state.flowDirection === 'real' ? '#38bdf8' : '#f59e0b';
+                
+                particles.forEach(p => {
+                    if (state.flowDirection === 'real') {
+                        p.progress += speed; // Electrones fluyen de (-) a (+)
+                    } else {
+                        p.progress -= speed; // Flujo convencional (+) a (-)
+                    }
+
+                    if (p.progress > 1.0) p.progress -= 1.0;
+                    if (p.progress < 0.0) p.progress += 1.0;
+
+                    const coord = getCircuityCoords(p.progress);
+
+                    // Carga eléctrica
+                    ctx.fillStyle = particleColor;
+                    ctx.beginPath();
+                    ctx.arc(coord.x, coord.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Halo de luz
+                    ctx.fillStyle = state.flowDirection === 'real' ? 'rgba(56, 189, 248, 0.3)' : 'rgba(245, 158, 11, 0.3)';
+                    ctx.beginPath();
+                    ctx.arc(coord.x, coord.y, p.size + 4, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            }
+
+            ctx.restore();
+        }
+
+        /* CICLO DE ANIMACIÓN CONTINUA */
+        function tick() {
+            drawCircuit();
+            requestAnimationFrame(tick);
+        }
+
+        /* CONFIGURACIÓN DE LOS EVENT LISTENERS Y MANEJO DE ENTRADAS */
+
+        // Eventos de Deslizadores
+        document.getElementById('sliderV').addEventListener('input', (e) => {
+            state.v = parseFloat(e.target.value);
+            updatePhysics('V');
+        });
+
+        document.getElementById('sliderR').addEventListener('input', (e) => {
+            state.r = parseInt(e.target.value);
+            updatePhysics('R');
+        });
+
+        document.getElementById('sliderI').addEventListener('input', (e) => {
+            state.i = parseFloat(e.target.value);
+            updatePhysics('I');
+        });
+
+        // Eventos del Interruptor (Botón y área interactiva en Canvas)
+        function toggleSwitch() {
+            state.isOpen = !state.isOpen;
+            const btn = document.getElementById('btnSwitch');
+            const led = document.getElementById('switchLed');
+            const text = document.getElementById('switchText');
+
+            if (state.isOpen) {
+                btn.className = "px-3 py-1 text-xs rounded-lg border border-red-500/30 bg-red-950/20 text-red-400 hover:bg-red-950/35 transition-all font-medium flex items-center gap-1.5";
+                led.className = "w-2 h-2 rounded-full bg-red-500 shadow-lg shadow-red-500/50";
+                text.textContent = "Cerrar Circuito";
+            } else {
+                btn.className = "px-3 py-1 text-xs rounded-lg border border-emerald-500/30 bg-emerald-950/20 text-emerald-400 hover:bg-emerald-950/35 transition-all font-medium flex items-center gap-1.5";
+                led.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse shadow-lg shadow-emerald-500/50";
+                text.textContent = "Abrir Circuito";
+            }
+            updatePhysics();
+        }
+
+        document.getElementById('btnSwitch').addEventListener('click', toggleSwitch);
+
+        // Click en área interactiva del interruptor
+        canvas.addEventListener('click', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const clickX = e.clientX - rect.left;
+            const clickY = e.clientY - rect.top;
+
+            const baseW = 600;
+            const baseH = 420;
+            const scale = Math.min(rect.width / baseW, rect.height / baseH, 1.25);
+            const offsetX = (rect.width - baseW * scale) / 2;
+            const offsetY = (rect.height - baseH * scale) / 2;
+
+            // Traducir coordenadas a escala lógica de dibujo
+            const logicalX = (clickX - offsetX) / scale;
+            const logicalY = (clickY - offsetY) / scale;
+
+            const swX = layout.xStart + loopWidth / 2;
+            const swY = layout.height - layout.yStart;
+
+            if (logicalX >= swX - 45 && logicalX <= swX + 45 && logicalY >= swY - 25 && logicalY <= swY + 25) {
+                toggleSwitch();
+            }
+        });
+
+        // Cambiar sentido del flujo eléctrico
+        document.getElementById('btnFlowDir').addEventListener('click', () => {
+            state.flowDirection = state.flowDirection === 'real' ? 'conventional' : 'real';
+            const text = document.getElementById('flowDirText');
+            if (state.flowDirection === 'real') {
+                text.textContent = "Electrones (Real)";
+            } else {
+                text.textContent = "Convencional (I)";
+            }
+        });
+
+        // Configuración de los botones selectores de modo
+        function setControlMode(mode) {
+            state.controlMode = mode;
+            updatePhysics();
+        }
+
+        document.getElementById('modeVR').addEventListener('click', () => setControlMode('VR'));
+        document.getElementById('modeVI').addEventListener('click', () => setControlMode('VI'));
+        document.getElementById('modeRI').addEventListener('click', () => setControlMode('RI'));
+
+        // Presets y Reinicio
+        document.getElementById('btnPresetLow').addEventListener('click', () => {
+            state.controlMode = 'VR';
+            state.v = 5.0;
+            state.r = 100.0;
+            updatePhysics();
+        });
+
+        document.getElementById('btnPresetHigh').addEventListener('click', () => {
+            state.controlMode = 'VR';
+            state.v = 15.0;
+            state.r = 10.0;
+            updatePhysics();
+        });
+
+        document.getElementById('btnReset').addEventListener('click', () => {
+            state = {
+                v: 12.0,
+                r: 100.0,
+                i: 0.12,
+                power: 1.44,
+                isOpen: false,
+                flowDirection: 'real',
+                controlMode: 'VR'
+            };
+            
+            const btn = document.getElementById('btnSwitch');
+            const led = document.getElementById('switchLed');
+            const text = document.getElementById('switchText');
+            btn.className = "px-3 py-1 text-xs rounded-lg border border-emerald-500/30 bg-emerald-950/20 text-emerald-400 hover:bg-emerald-950/35 transition-all font-medium flex items-center gap-1.5";
+            led.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse shadow-lg shadow-emerald-500/50";
+            text.textContent = "Abrir Circuito";
+
+            updatePhysics();
+        });
+
+        /* EVENTO DE CARGA Y EMPEZAR */
+        window.onload = function() {
+            resizeCanvas();
+            updatePhysics();
+            
+            const btn = document.getElementById('btnSwitch');
+            const led = document.getElementById('switchLed');
+            const text = document.getElementById('switchText');
+            btn.className = "px-3 py-1 text-xs rounded-lg border border-emerald-500/30 bg-emerald-950/20 text-emerald-400 hover:bg-emerald-950/35 transition-all font-medium flex items-center gap-1.5";
+            led.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse shadow-lg shadow-emerald-500/50";
+            text.textContent = "Abrir Circuito";
+
+            requestAnimationFrame(tick);
+        };
+    </script>
+</body>
+</html>
